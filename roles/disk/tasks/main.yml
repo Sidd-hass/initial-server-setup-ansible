@@ -1,0 +1,46 @@
+---
+- name: Check existing filesystem
+  ansible.builtin.command: "blkid -o value -s TYPE {{ disk_device }}"
+  register: filesystem_type_result
+  failed_when: false
+  changed_when: false
+
+- name: Create {{ filesystem_type }} filesystem
+  community.general.filesystem:
+    fstype: "{{ filesystem_type }}"
+    dev: "{{ disk_device }}"
+  when: filesystem_type_result.stdout == ""
+
+- name: Create mount point
+  ansible.builtin.file:
+    path: "{{ mount_point }}"
+    state: directory
+    mode: "0755"
+
+- name: Mount data disk and update /etc/fstab
+  ansible.posix.mount:
+    path: "{{ mount_point }}"
+    src: "{{ disk_device }}"
+    fstype: "{{ filesystem_type }}"
+    opts: "{{ mount_options }}"
+    state: mounted
+
+- name: Get reserved block percentage
+  ansible.builtin.command: "tune2fs -l {{ disk_device }}"
+  register: tune2fs_info
+  changed_when: false
+
+- name: Set reserved blocks to {{ reserved_blocks }}%
+  ansible.builtin.command: "tune2fs -m {{ reserved_blocks }} {{ disk_device }}"
+  when: >
+    ('Reserved block count:' in tune2fs_info.stdout) and
+    ('Reserved block percentage: 0%' not in tune2fs_info.stdout)
+
+- name: Verify mount
+  ansible.builtin.command: "df -hT {{ mount_point }}"
+  register: mount_status
+  changed_when: false
+
+- name: Display mount status
+  ansible.builtin.debug:
+    var: mount_status.stdout

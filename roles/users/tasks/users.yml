@@ -1,0 +1,42 @@
+---
+- name: Create Linux users
+  user:
+    name: "{{ item.username }}"
+    shell: /bin/bash
+    create_home: true
+    password_lock: true
+  loop: "{{ users }}"
+
+- name: Install SSH public keys
+  authorized_key:
+    user: "{{ item.username }}"
+    key: "{{ item.public_key }}"
+    state: present
+  loop: "{{ users }}"
+
+- name: Grant sudo users admin group
+  user:
+    name: "{{ item.username }}"
+    groups: "{{ admin_group }}"
+    append: true
+  when: item.sudo
+  loop: "{{ users }}"
+
+- name: Grant readonly group
+  user:
+    name: "{{ item.username }}"
+    groups: "{{ readonly_group }}"
+    append: true
+  when: not item.sudo
+  loop: "{{ users }}"
+
+- name: Install sudoers file
+  template:
+    src: sudo-user.j2
+    dest: "/etc/sudoers.d/90-{{ item.username }}"
+    owner: root
+    group: root
+    mode: '0440'
+    validate: 'visudo -cf %s'
+  when: item.sudo
+  loop: "{{ users }}"

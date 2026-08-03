@@ -1,0 +1,4 @@
+# Log every command execution.
+
+-a always,exit -F arch=b64 -S execve -F auid!=4294967295 -k cmd_audit
+-a always,exit -F arch=b32 -S execve -F auid!=4294967295 -k cmd_audit

@@ -1,0 +1,8 @@
+---
+- name: Install audit packages
+  apt:
+    name:
+      - auditd
+      - audispd-plugins
+    state: present
+    update_cache: true

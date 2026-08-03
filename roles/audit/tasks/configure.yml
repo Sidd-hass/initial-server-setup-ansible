@@ -1,0 +1,38 @@
+---
+- name: Configure max audit log size
+  lineinfile:
+    path: /etc/audit/auditd.conf
+    regexp: '^max_log_file\s*='
+    line: "max_log_file = {{ audit_max_log_file }}"
+  notify: Restart auditd
+
+- name: Configure audit log count
+  lineinfile:
+    path: /etc/audit/auditd.conf
+    regexp: '^num_logs\s*='
+    line: "num_logs = {{ audit_num_logs }}"
+  notify: Restart auditd
+
+- name: Configure rotation action
+  lineinfile:
+    path: /etc/audit/auditd.conf
+    regexp: '^max_log_file_action\s*='
+    line: "max_log_file_action = {{ audit_max_log_file_action }}"
+  notify: Restart auditd
+
+- name: Install audit command rule
+  template:
+    src: cmd_audit.rules.j2
+    dest: /etc/audit/rules.d/cmd_audit.rules
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - Reload audit rules
+    - Restart auditd
+
+- name: Enable auditd
+  service:
+    name: auditd
+    enabled: true
+    state: started

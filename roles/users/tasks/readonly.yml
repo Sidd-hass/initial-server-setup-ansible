@@ -1,0 +1,28 @@
+---
+- name: Allow traversal to project parent
+  acl:
+    path: "{{ project_dir | dirname }}"
+    entity: "{{ readonly_group }}"
+    etype: group
+    permissions: x
+    state: present
+  when: project_dir is exists
+
+- name: Grant readonly access to project
+  acl:
+    path: "{{ project_dir }}"
+    entity: "{{ readonly_group }}"
+    etype: group
+    permissions: rX
+    recursive: true
+    state: present
+  when: project_dir is exists
+
+- name: Install readonly sudoers
+  template:
+    src: readonly-sudoers.j2
+    dest: /etc/sudoers.d/92-centra-readonly
+    owner: root
+    group: root
+    mode: '0440'
+    validate: 'visudo -cf %s'

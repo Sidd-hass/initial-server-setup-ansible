@@ -1,0 +1,17 @@
+---
+- name: Detect admin group
+  set_fact:
+    admin_group: "{{ 'sudo' if ansible_os_family == 'Debian' else 'wheel' }}"
+
+- name: Install ACL package
+  package:
+    name: acl
+    state: present
+
+- name: Create readonly group
+  group:
+    name: "{{ readonly_group }}"
+    state: present
+
+- import_tasks: readonly.yml
+- import_tasks: users.yml

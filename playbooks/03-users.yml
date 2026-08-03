@@ -1,0 +1,8 @@
+---
+- name: Configure Linux Users
+  hosts: all
+  become: true
+  gather_facts: true
+
+  roles:
+    - users

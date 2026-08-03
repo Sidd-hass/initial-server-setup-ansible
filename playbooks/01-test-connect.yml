@@ -1,0 +1,16 @@
+---
+- name: Test Connection
+  hosts: nttas
+  become: true
+
+  tasks:
+    - name: Ping host
+      ansible.builtin.ping:
+
+    - name: Show hostname
+      ansible.builtin.command: hostname
+      register: hostname
+
+    - name: Print hostname
+      ansible.builtin.debug:
+        var: hostname.stdout

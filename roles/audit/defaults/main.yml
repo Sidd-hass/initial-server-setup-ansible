@@ -1,0 +1,4 @@
+---
+audit_max_log_file: 500
+audit_num_logs: 10
+audit_max_log_file_action: ROTATE

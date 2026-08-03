@@ -1,0 +1,16 @@
+---
+project_dir: /home/centra/centrasd
+readonly_group: centra-ro
+
+users:
+  - username: rupam
+    sudo: true
+    public_key: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQC2tIlTXClXER+6srbFRk91KsRMtPHvI3eVcgGFjVC03Ibtbz/A+cCNe5aFCCjt+AOjCjUerLibZ3QrUujZG9EGA1oyA5vRvJJiW7cE1by8/Y9okU6T+5Pcj0niZdxnxZ27j6Q9+H3hIcJ/kwhaM7s4te6EAKz4QZiuK1f4UG5BrTQGIVWeiNicZ4xs3KjXOHJppusq5ZcJAjpMCgOd1B+Kjv/coPOhCrpoL9EgdkgvhlpQeAjCmZ0giXQsKnMws+ph2IGMr2Ty48f7zy+/tucOZsK+AXQa45PYmVxfmRHpnESbZDe2ua3pY85F5guZRh0YefnggFZMIBPXfSviE87VbVQuGt+jjlJ9Tqa/ri8c+aSLX4fmHUKMQHfOssqdfmpd4yTiFiFuCRANtF3IERN4c4Eldpp82vybi16lKjTBk3D1HcSFiOC8mXjEGU7HrTG3/Xm0/MqkbMLDJbIMBsQFyAKXnGUFK4Ma38Arc/GO15+aatLXv8W4qz86r5gcxr7PymfU3b27tYg6QS+WCO5ZOLkVQXaK9JP0k3R1rztDudxBedg8GcxFjgz53EsN3/ygxCH2fr8vFFyqmCiFZc7kq/rUdVCxrELcoxHXi2V+8LDwSFqAyd4m39qpFzIWyIrmIhlvBQvJnBenT2mNGK8ZXHE4kNL/uLaIFO/tyUUi4Q== meritech-196@rupam"
+
+  - username: aditya
+    sudo: true
+    public_key: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQD3fEffW82hGBd2pTuRKkG4DIQnLAanxnarnbOe6z8e1flU3fD/76l43tw2wu7T5ANMTz4cDTY1vkUGBmrS1DNZwPZSDxs92qY/UprRFQmd4dgKVpFeU+hzvkRuL4GJjyjTbUIGF6NduriRluGUkUpxRtbknERWAEFuL/FAaFRncgOg7n63pU24y+UW+lLfnUYk0OVv4di/t5X+g+wmAReHaiJs0yxeBid/eNApz9Ni9uxVF2ND9ajf13hPy02gck2G4W5iB7LY028ySFq7SlGH8sDPDFTf1v8MCTRpGiLAuw73/4cSKgfWyCx8BlTGfHWf0kR5ExxO6de6I3HY60HaBch6123OgnY22STwf8uVIsrqdebLVLH9zkf+6BwjLouCmpYEwlCw5WFi83YnUJ2JaqCY21Mc++UjdcCRMhz3ZZeX+nLAArKrfbUHTyGNrE6hO8lemIOIgA9sW/y0Fx49xtVEWb0ioipPgKKDgktjQM68w6PTX2KvuhzIZmx4OCs= aditya@aditya"
+
+  # - username: siddhant
+  #   sudo: true
+  #   public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOaF+Nr69Aed/u10/yBwHUp7UOeK77uc66f639IpTIIF siddhant.pandey@meritech.co.in"

@@ -1,0 +1,27 @@
+---
+- name: Create Docker configuration directory
+  file:
+    path: /etc/docker
+    state: directory
+    mode: "0755"
+
+- name: Configure Docker daemon
+  template:
+    src: daemon.json.j2
+    dest: /etc/docker/daemon.json
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart Docker
+
+- name: Enable and start Docker
+  service:
+    name: docker
+    enabled: true
+    state: started
+
+- name: Enable and start containerd
+  service:
+    name: containerd
+    enabled: true
+    state: started

@@ -1,0 +1,9 @@
+---
+- name: Verify auditd package
+  command: auditctl -s
+  register: audit_status
+  changed_when: false
+
+- name: Display audit status
+  debug:
+    var: audit_status.stdout_lines

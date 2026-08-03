@@ -1,0 +1,8 @@
+---
+- name: Reload audit rules
+  command: augenrules --load
+
+- name: Restart auditd
+  service:
+    name: auditd
+    state: restarted
