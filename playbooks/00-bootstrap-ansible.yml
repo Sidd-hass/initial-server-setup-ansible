@@ -1,0 +1,62 @@
+---
+- name: Bootstrap Ansible on a new server
+  hosts: all
+  gather_facts: true
+
+  tasks:
+    - name: Check whether sudo escalation is available
+      ansible.builtin.command: sudo -n true
+      register: sudo_check
+      changed_when: false
+      failed_when: false
+      when: (ansible_user_id | default('root')) != 'root'
+
+    - name: Set sudo availability fact
+      ansible.builtin.set_fact:
+        can_use_sudo: "{{ (ansible_user_id | default('root') == 'root') or (sudo_check.rc | default(1) == 0) }}"
+
+    - name: Install base packages for Ansible with apt
+      ansible.builtin.apt:
+        name:
+          - ca-certificates
+          - curl
+          - gnupg
+          - git
+          - python3
+          - python3-pip
+          - python3-apt
+        state: present
+        update_cache: true
+      become: true
+      when:
+        - ansible_os_family == 'Debian'
+        - can_use_sudo | bool
+
+    - name: Skip apt-based installation when sudo is unavailable
+      ansible.builtin.debug:
+        msg: "Sudo escalation is unavailable or apt is not accessible, so the playbook will continue with a user-level pip install."
+      when:
+        - ansible_os_family == 'Debian'
+        - not (can_use_sudo | bool)
+
+    - name: Install Ansible via pip for the current user
+      ansible.builtin.pip:
+        name: ansible-core
+        executable: pip3
+        extra_args: --user --break-system-packages
+        state: present
+
+    - name: Install required Ansible collections for the current user
+      ansible.builtin.command: ansible-galaxy collection install ansible.posix community.general
+      register: galaxy_install
+      changed_when: "'Nothing to do' not in galaxy_install.stdout"
+      failed_when: galaxy_install.rc != 0
+
+    - name: Show Ansible version
+      ansible.builtin.command: ansible --version
+      register: ansible_version
+      changed_when: false
+
+    - name: Display Ansible version
+      ansible.builtin.debug:
+        msg: "{{ ansible_version.stdout | default('Ansible version unavailable') }}"

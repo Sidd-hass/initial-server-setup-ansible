@@ -1,0 +1,5 @@
+---
+logrotate_size: "100M"
+logrotate_rotate: 48
+logrotate_user: syslog
+logrotate_group: adm

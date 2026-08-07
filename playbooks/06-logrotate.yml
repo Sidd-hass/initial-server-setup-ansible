@@ -1,0 +1,20 @@
+---
+- hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Check whether sudo/root access is available
+      ansible.builtin.command: sudo -n true
+      register: sudo_check
+      changed_when: false
+      failed_when: false
+      when: ansible_user_id | default('root') != 'root'
+
+    - name: Fail clearly when no root or sudo access is available
+      ansible.builtin.fail:
+        msg: "This playbook requires root or sudo access. Please run it from a privileged account or ensure sudo is configured correctly."
+      when: (ansible_user_id | default('root') != 'root') and (sudo_check.rc | default(1) != 0)
+
+  roles:
+    - logrotate_hourly

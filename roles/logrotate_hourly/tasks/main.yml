@@ -1,0 +1,78 @@
+---
+- name: Check whether rsyslog logrotate config exists
+  ansible.builtin.stat:
+    path: /etc/logrotate.d/rsyslog
+  register: rsyslog_logrotate_conf
+
+- name: Ensure rsyslog logrotate backup exists
+  ansible.builtin.copy:
+    src: /etc/logrotate.d/rsyslog
+    dest: /etc/logrotate.d/rsyslog.bak
+    remote_src: true
+    force: false
+  when: rsyslog_logrotate_conf.stat.exists
+
+- name: Deploy rsyslog logrotate configuration
+  ansible.builtin.template:
+    src: rsyslog.j2
+    dest: /etc/logrotate.d/rsyslog
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - Reload systemd
+    - Restart logrotate timer
+
+- name: Create logrotate timer override directory
+  ansible.builtin.file:
+    path: /etc/systemd/system/logrotate.timer.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Configure hourly timer
+  ansible.builtin.template:
+    src: override.conf.j2
+    dest: /etc/systemd/system/logrotate.timer.d/override.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - Reload systemd
+    - Restart logrotate timer
+
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: Force one logrotate execution
+  ansible.builtin.command:
+    cmd: logrotate -f /etc/logrotate.d/rsyslog
+  register: logrotate_run
+  failed_when:
+    - logrotate_run.rc != 0
+    - "'already exists, skipping rotation' not in logrotate_run.stderr"
+  changed_when: logrotate_run.rc == 0
+
+- name: Compress legacy syslog.1 if present
+  ansible.builtin.command:
+    cmd: gzip /var/log/syslog.1
+  args:
+    creates: /var/log/syslog.1.gz
+  ignore_errors: true
+
+- name: Ensure logrotate timer enabled
+  ansible.builtin.systemd:
+    name: logrotate.timer
+    enabled: true
+    state: started
+
+- name: Show timer information
+  ansible.builtin.command:
+    cmd: systemctl list-timers logrotate.timer --no-pager
+  register: timer_status
+  changed_when: false
+
+- name: Display timer
+  ansible.builtin.debug:
+    var: timer_status.stdout
